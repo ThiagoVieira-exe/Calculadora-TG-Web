@@ -24,8 +24,8 @@ const CONFIG = {
     { id: "sem-laminacao", nome: "Sem Laminação", preco: 0.0, padrao: true },
     { id: "brilho-frente", nome: "Brilho - Apenas Frente", preco: 0.15 },
     { id: "brilho-frente-verso", nome: "Brilho - Frente e Verso", preco: 0.3 },
-    { id: "holografico-frente", nome: "Holográfico - Apenas Frente", preco: 0.3 },
-    { id: "holografico-frente-verso", nome: "Holográfico - Frente e Verso", preco: 0.6 },
+    { id: "holografico-frente", nome: "Holográfico - Apenas Frente", preco: 0.25 },
+    { id: "holografico-frente-verso", nome: "Holográfico - Frente e Verso", preco: 0.5 },
   ],
 
   // Custos extras por tipo de trabalho
