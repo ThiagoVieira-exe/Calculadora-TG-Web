@@ -151,13 +151,15 @@ function calcular() {
   }
 
   const { quantFolha, custoAdicional, temFolhas } = validacao;
+  const multiplicador = Number(selectMultiplicador ? selectMultiplicador.value : 3);
 
   // Regras relacionadas diretamente à quantidade de folhas só se aplicam quando há folhas
   let base = 0;
+  let valorAdicional = custoAdicional;
+
   if (temFolhas) {
     const tipoTrabalho = selectTrabalho ? selectTrabalho.value : "corte-personalizado";
     const custoFolha = Number(selectPreco ? selectPreco.value : 0);
-    const multiplicador = Number(selectMultiplicador ? selectMultiplicador.value : 3);
     const custoLaminacao = Number(selectLaminacao ? selectLaminacao.value : 0);
 
     // 1. Custos extras por tipo de trabalho
@@ -168,15 +170,18 @@ function calcular() {
 
     // 3. Multiplicador da gráfica
     base = custoBase * multiplicador;
+  } else {
+    // Sem folhas, o multiplicador da gráfica incide sobre o valor adicional
+    valorAdicional = custoAdicional * multiplicador;
   }
 
   // 4. Venda Direta / Site
   const calculoDireta =
-    (base + CONFIG.taxaFixaDireta + custoAdicional + CONFIG.taxaContabilidade) *
+    (base + CONFIG.taxaFixaDireta + valorAdicional + CONFIG.taxaContabilidade) *
     CONFIG.margemDiretaMultiplicador;
 
   // 5. Venda Shopee (Ponto fixo / convergência das faixas de comissão)
-  const custoTotal = base + custoAdicional + CONFIG.taxaContabilidade;
+  const custoTotal = base + valorAdicional + CONFIG.taxaContabilidade;
   let precoShopee = custoTotal;
 
   for (let i = 0; i < 20; i++) {
