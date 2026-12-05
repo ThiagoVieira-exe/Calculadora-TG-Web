@@ -118,6 +118,16 @@ function lerEValidarEntradas() {
   };
 }
 
+function atualizarEstadoCamposFolhas(somenteAdicional) {
+  const idsCamposFolhas = ["trabalhos", "select-box-precos", "laminacao"];
+  idsCamposFolhas.forEach((id) => {
+    const campo = document.getElementById(id);
+    if (campo && campo.classList) {
+      campo.classList.toggle("campo-ignorado", somenteAdicional);
+    }
+  });
+}
+
 // ==========================================================================
 // LÓGICA PRINCIPAL DE CÁLCULO
 // ==========================================================================
@@ -134,6 +144,7 @@ function calcular() {
   const validacao = lerEValidarEntradas();
 
   if (!validacao.valido) {
+    atualizarEstadoCamposFolhas(false);
     if (vendaDireta) vendaDireta.textContent = "0,00";
     if (vendaShopee) vendaShopee.textContent = "0,00";
 
@@ -151,6 +162,7 @@ function calcular() {
   }
 
   const { quantFolha, custoAdicional, temFolhas } = validacao;
+  atualizarEstadoCamposFolhas(!temFolhas);
   const multiplicador = Number(selectMultiplicador ? selectMultiplicador.value : 3);
 
   // Regras relacionadas diretamente à quantidade de folhas só se aplicam quando há folhas

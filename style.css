@@ -76,6 +76,22 @@ main {
   flex-direction: column;
   gap: 6px;
   width: 100%;
+  transition: opacity 0.2s ease;
+}
+
+.campo-form.campo-ignorado {
+  opacity: 0.45;
+}
+
+.campo-form.campo-ignorado label::after {
+  content: " (não aplicado)";
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.campo-form.campo-ignorado select {
+  border-style: dashed;
 }
 
 label {
