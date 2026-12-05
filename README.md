@@ -30,7 +30,7 @@ A calculadora realiza a precificação comparativa em tempo real entre dois cana
   Laminação: Brilho - Apenas Frente
   Valor Site: R$ 38,00 | Shopee: R$ 47,00
   ```
-- **Validação de Entradas**: Garante que a quantidade de folhas informada seja válida e maior que zero, evitando cálculos com dados vazios.
+- **Validação de Entradas**: Garante que a quantidade de folhas ou o valor adicional informado seja válido e maior que zero, evitando cálculos com dados vazios ou negativos.
 - **Tabela Centralizada de Custos (`CONFIG`)**: Todos os insumos (papéis, laminações, taxas contábeis e faixas da Shopee) ficam centralizados no início do arquivo `script.js`, facilitando ajustes de preços sem necessidade de alterar o HTML.
 - **Layout 100% Responsivo**: Adaptado para desktops, tablets e celulares (inclusive em telas estreitas com campos adaptáveis).
 - **Cartões de Destaque Visual**: Cores temáticas para fácil distinção dos preços de **Valor Site** (azul TG) e **Shopee** (laranja característico).

@@ -65,40 +65,80 @@ function formatarMoeda(valor) {
 }
 
 // ==========================================================================
+// VALIDAÇÃO DE ENTRADAS
+// ==========================================================================
+function lerEValidarEntradas() {
+  const inputQuantFolhas = document.getElementById("quant-folhas");
+  const inputCustoAdicional = document.getElementById("custo-adicional");
+
+  const quantFolhaTexto = inputQuantFolhas ? inputQuantFolhas.value.trim() : "";
+  const custoAdicionalTexto = inputCustoAdicional ? inputCustoAdicional.value.trim() : "";
+
+  const quantFolha = quantFolhaTexto === "" ? 0 : Number(quantFolhaTexto);
+  const custoAdicional = custoAdicionalTexto === "" ? 0 : Number(custoAdicionalTexto);
+
+  if (quantFolhaTexto !== "" && (Number.isNaN(quantFolha) || quantFolha < 0)) {
+    return {
+      valido: false,
+      mensagemErro: "A quantidade de folhas não pode ser negativa.",
+      campoFoco: inputQuantFolhas,
+    };
+  }
+
+  if (custoAdicionalTexto !== "" && (Number.isNaN(custoAdicional) || custoAdicional < 0)) {
+    return {
+      valido: false,
+      mensagemErro: "O valor adicional não pode ser negativo.",
+      campoFoco: inputCustoAdicional,
+    };
+  }
+
+  const temFolhas = quantFolha > 0;
+  const temAdicional = custoAdicional > 0;
+
+  if (!temFolhas && !temAdicional) {
+    const mensagemErro =
+      quantFolhaTexto !== "" || custoAdicionalTexto !== ""
+        ? "Informe uma quantidade de folhas ou um valor adicional maior que zero."
+        : "Informe a quantidade de folhas ou o valor adicional para calcular.";
+
+    return {
+      valido: false,
+      mensagemErro,
+      campoFoco: inputQuantFolhas,
+    };
+  }
+
+  return {
+    valido: true,
+    quantFolha,
+    custoAdicional,
+    temFolhas,
+    temAdicional,
+  };
+}
+
+// ==========================================================================
 // LÓGICA PRINCIPAL DE CÁLCULO
 // ==========================================================================
 function calcular() {
   const selectTrabalho = document.getElementById("select-options");
-  const selectPreco = document.getElementById("select-precos");
   const selectMultiplicador = document.getElementById("select-options-multiplicador");
+  const selectPreco = document.getElementById("select-precos");
   const selectLaminacao = document.getElementById("select-laminacao");
-  const inputQuantFolhas = document.getElementById("quant-folhas");
-  const inputCustoAdicional = document.getElementById("custo-adicional");
 
   const vendaDireta = document.getElementById("venda-direta");
   const vendaShopee = document.getElementById("venda-shopee");
   const mensagemValidacao = document.getElementById("mensagem-validacao");
 
-  const tipoTrabalho = selectTrabalho ? selectTrabalho.value : "corte-personalizado";
-  const custoFolha = Number(selectPreco ? selectPreco.value : 0);
-  const multiplicador = Number(selectMultiplicador ? selectMultiplicador.value : 3);
-  const custoLaminacao = Number(selectLaminacao ? selectLaminacao.value : 0);
-  const custoAdicional = Number(inputCustoAdicional ? inputCustoAdicional.value : 0) || 0;
+  const validacao = lerEValidarEntradas();
 
-  const quantFolhaValor = inputQuantFolhas ? inputQuantFolhas.value.trim() : "";
-  const quantFolha = Number(quantFolhaValor);
-
-  // Validação: Quantidade de folhas obrigatória e positiva
-  if (!quantFolhaValor || isNaN(quantFolha) || quantFolha <= 0) {
+  if (!validacao.valido) {
     if (vendaDireta) vendaDireta.textContent = "0,00";
     if (vendaShopee) vendaShopee.textContent = "0,00";
 
     if (mensagemValidacao) {
-      if (quantFolhaValor !== "" && quantFolha <= 0) {
-        mensagemValidacao.textContent = "A quantidade de folhas deve ser maior que zero.";
-      } else {
-        mensagemValidacao.textContent = "Informe a quantidade de folhas para calcular.";
-      }
+      mensagemValidacao.textContent = validacao.mensagemErro;
       mensagemValidacao.style.display = "block";
     }
     return;
@@ -110,14 +150,25 @@ function calcular() {
     mensagemValidacao.style.display = "none";
   }
 
-  // 1. Custos extras por tipo de trabalho
-  const extra = CONFIG.calcularExtra(tipoTrabalho, custoFolha);
+  const { quantFolha, custoAdicional, temFolhas } = validacao;
 
-  // 2. Custo de produção
-  const custoBase = (custoFolha + custoLaminacao) * quantFolha + extra;
+  // Regras relacionadas diretamente à quantidade de folhas só se aplicam quando há folhas
+  let base = 0;
+  if (temFolhas) {
+    const tipoTrabalho = selectTrabalho ? selectTrabalho.value : "corte-personalizado";
+    const custoFolha = Number(selectPreco ? selectPreco.value : 0);
+    const multiplicador = Number(selectMultiplicador ? selectMultiplicador.value : 3);
+    const custoLaminacao = Number(selectLaminacao ? selectLaminacao.value : 0);
 
-  // 3. Multiplicador da gráfica
-  const base = custoBase * multiplicador;
+    // 1. Custos extras por tipo de trabalho
+    const extra = CONFIG.calcularExtra(tipoTrabalho, custoFolha);
+
+    // 2. Custo de produção
+    const custoBase = (custoFolha + custoLaminacao) * quantFolha + extra;
+
+    // 3. Multiplicador da gráfica
+    base = custoBase * multiplicador;
+  }
 
   // 4. Venda Direta / Site
   const calculoDireta =
@@ -174,18 +225,16 @@ function limparCampos() {
 }
 
 function copiarOrcamento() {
-  const inputQuantFolhas = document.getElementById("quant-folhas");
-  const quantFolhaValor = inputQuantFolhas ? inputQuantFolhas.value.trim() : "";
-  const quantFolha = Number(quantFolhaValor);
   const mensagemValidacao = document.getElementById("mensagem-validacao");
+  const validacao = lerEValidarEntradas();
 
-  // Validação: precisa ter folhas preenchidas para copiar
-  if (!quantFolhaValor || isNaN(quantFolha) || quantFolha <= 0) {
+  // Validação: precisa ter folhas ou valor adicional válidos para copiar
+  if (!validacao.valido) {
     if (mensagemValidacao) {
-      mensagemValidacao.textContent = "Preencha a quantidade de folhas antes de copiar o orçamento.";
+      mensagemValidacao.textContent = validacao.mensagemErro;
       mensagemValidacao.style.display = "block";
     }
-    if (inputQuantFolhas) inputQuantFolhas.focus();
+    if (validacao.campoFoco) validacao.campoFoco.focus();
     return;
   }
 
@@ -195,25 +244,25 @@ function copiarOrcamento() {
   const vendaDireta = document.getElementById("venda-direta");
   const vendaShopee = document.getElementById("venda-shopee");
 
-  const trabalho = selectTrabalho ? selectTrabalho.options[selectTrabalho.selectedIndex].text : "";
-  const papel = selectPreco ? selectPreco.options[selectPreco.selectedIndex].text : "";
-  const laminacao = selectLaminacao ? selectLaminacao.options[selectLaminacao.selectedIndex].text : "";
   const valorSite = vendaDireta ? vendaDireta.textContent : "0,00";
   const valorShopee = vendaShopee ? vendaShopee.textContent : "0,00";
 
-  // Modelo solicitado:
-  // Orçamento TG Gráfica:
-  // Trabalho: [Trabalho]
-  // Papel: [Papel]
-  // Laminação: [Laminação]
-  // Valor Site: R$ [valorSite] | Shopee: R$ [valorShopee]
-  const textoOrcamento = [
-    "Orçamento TG Gráfica:",
-    `Trabalho: ${trabalho}`,
-    `Papel: ${papel}`,
-    `Laminação: ${laminacao}`,
-    `Valor Site: R$ ${valorSite} | Shopee: R$ ${valorShopee}`,
-  ].join("\n");
+  const linhasOrcamento = ["Orçamento TG Gráfica:"];
+
+  if (validacao.temFolhas) {
+    const trabalho = selectTrabalho ? selectTrabalho.options[selectTrabalho.selectedIndex].text : "";
+    const papel = selectPreco ? selectPreco.options[selectPreco.selectedIndex].text : "";
+    const laminacao = selectLaminacao ? selectLaminacao.options[selectLaminacao.selectedIndex].text : "";
+
+    linhasOrcamento.push(
+      `Trabalho: ${trabalho}`,
+      `Papel: ${papel}`,
+      `Laminação: ${laminacao}`
+    );
+  }
+
+  linhasOrcamento.push(`Valor Site: R$ ${valorSite} | Shopee: R$ ${valorShopee}`);
+  const textoOrcamento = linhasOrcamento.join("\n");
 
   const btnCopiar = document.getElementById("btn-copiar");
 
